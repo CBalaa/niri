@@ -9,6 +9,8 @@ Here's a quick glance at the available settings along with their default values.
 
 ```kdl
 gestures {
+    mouse-navigation "Mod+MouseMiddle"
+
     dnd-edge-view-scroll {
         trigger-width 30
         delay-ms 100
@@ -30,6 +32,31 @@ gestures {
     }
 }
 ```
+
+### `mouse-navigation`
+
+<sup>Since: 26.04</sup>
+
+Hold the configured mouse button and drag horizontally to scroll the tiling view, or vertically to switch workspaces.
+The default is `Mod+MouseMiddle`, preserving the standard niri behavior.
+`Mod` refers to the configured mod key: Super when running on a TTY and Alt when running as a winit window, unless changed in the [input config](./Configuration:-Input.md#mod-key-mod-key-nested).
+
+The value uses the same mouse button names and modifiers as [key bindings](./Configuration:-Key-Bindings.md): `MouseLeft`, `MouseRight`, `MouseMiddle`, `MouseBack`, and `MouseForward`.
+Omit modifiers to require only the mouse button.
+For example, to navigate by holding only the mouse forward side button:
+
+```kdl
+gestures {
+    mouse-navigation "MouseForward"
+}
+```
+
+You can also require specific modifiers, for example `Ctrl+Shift+MouseBack`.
+Additional modifiers beyond those listed do not prevent the gesture from starting.
+A regular mouse binding matching the same button and modifiers takes precedence over this gesture.
+
+The gesture consumes the triggering button press and release while its pointer grab is active.
+Changing this setting through a live config reload affects newly started gestures; an ongoing gesture continues with its original trigger until released.
 
 ### `dnd-edge-view-scroll`
 

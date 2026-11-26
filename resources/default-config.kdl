@@ -304,6 +304,16 @@ animations {
     // slowdown 3.0
 }
 
+gestures {
+    // Hold this mouse button and drag horizontally to move the view,
+    // or vertically to switch workspaces.
+    // Mod is Super on TTY and Alt when running as a winit window.
+    mouse-navigation "Mod+MouseMiddle"
+
+    // To navigate by holding only the mouse forward side button:
+    // mouse-navigation "MouseForward"
+}
+
 // Window rules let you adjust behavior for individual windows.
 // Find more information on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Window-Rules

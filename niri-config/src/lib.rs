@@ -869,6 +869,7 @@ mod tests {
                     trigger-width 10
                     max-speed 50
                 }
+                mouse-navigation "MouseForward"
             }
 
             environment {
@@ -1661,6 +1662,14 @@ mod tests {
                     bottom_left: false,
                     bottom_right: false,
                 },
+                mouse_navigation: MouseNavigation(
+                    Key {
+                        trigger: MouseForward,
+                        modifiers: Modifiers(
+                            0x0,
+                        ),
+                    },
+                ),
             },
             overview: Overview {
                 zoom: 0.5,

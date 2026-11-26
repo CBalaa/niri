@@ -42,13 +42,15 @@ This works with both window-initiated resizes (when using client-side decoration
 
 <sup>Since: 0.1.6</sup>
 
-Move the view horizontally by holding <kbd>Mod</kbd> and the middle mouse button (or the wheel) and dragging the mouse horizontally.
+Move the view horizontally by holding <kbd>Mod</kbd> and the middle mouse button (or the wheel) and dragging the mouse horizontally by default.
+You can customize the trigger with [`mouse-navigation`](./Configuration:-Gestures.md#mouse-navigation).
 
 #### Workspace Switch
 
 <sup>Since: 0.1.7</sup>
 
-Switch workspaces by holding <kbd>Mod</kbd> and the middle mouse button (or the wheel) and dragging the mouse vertically.
+Switch workspaces by holding <kbd>Mod</kbd> and the middle mouse button (or the wheel) and dragging the mouse vertically by default.
+This uses the same configurable [`mouse-navigation`](./Configuration:-Gestures.md#mouse-navigation) trigger as horizontal view movement.
 
 ### Touchpad
 
