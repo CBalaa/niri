@@ -44,7 +44,9 @@ cp -- "$script_dir/niri.spec" "$output_dir/SPECS/niri.spec"
 "$binary" completions fish > "$output_dir/completions/niri.fish"
 "$binary" completions zsh > "$output_dir/completions/_niri"
 sha256sum -- "$binary" "$source_root/Cargo.lock" > "$output_dir/source-inputs.sha256"
-if git -C "$source_root" rev-parse --verify HEAD > "$output_dir/source-commit.txt" 2>/dev/null; then
+git_root=$(git -C "$source_root" rev-parse --show-toplevel 2>/dev/null || true)
+if [[ $git_root == "$source_root" ]]; then
+    git -C "$source_root" rev-parse --verify HEAD > "$output_dir/source-commit.txt"
     git -C "$source_root" status --short > "$output_dir/source-status.txt"
 fi
 
