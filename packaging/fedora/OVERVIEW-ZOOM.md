@@ -52,7 +52,9 @@ binds {
 /home/caohanghang/gitprojects/niri/artifacts/overview-zoom/fedora-rpm/RPMS/x86_64/niri-26.04-3.mouse.navigation.shm.overviewzoom.fc45.x86_64.rpm
 ```
 
-散列见 `artifacts/overview-zoom/fedora-rpm/SHA256SUMS`；`source-commit.txt`、`source-status.txt` 和 `binary-version.txt` 记录实际构建版本。旧 SHM RPM 继续保留：
+新 RPM SHA256：`3df7242b0fe312984d3631edc181563c7fbe2420cbaa4846550a6c4be4a76084`。
+
+散列也见 `artifacts/overview-zoom/fedora-rpm/SHA256SUMS`；`source-commit.txt`、`source-status.txt` 和 `binary-version.txt` 记录实际构建版本。二进制来自 `1b95416f7c3780762dd891b27a82c49b3179bf5e`（`niri 26.04 (1b95416f)`）；打包时工作区仅有无关滚轮示例恢复为原文的文档修正，产品源码与该提交一致。RPM 的 95 个常规文件摘要、权限、release 二进制一致性、宿主依赖和提取后二进制配置校验均通过，详见 `artifacts/overview-zoom/package-verification/results.json`。旧 SHM RPM 继续保留：
 
 ```text
 /home/caohanghang/gitprojects/niri/artifacts/shm-build/fedora-rpm/RPMS/x86_64/niri-26.04-2.mouse.navigation.shm.fc45.x86_64.rpm
