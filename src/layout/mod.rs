@@ -2364,12 +2364,10 @@ impl<W: LayoutElement> Layout<W> {
 
     pub fn overview_zoom(&self) -> f64 {
         let progress = self.overview_progress.as_ref().map(|p| p.value());
-        // Use runtime zoom from active monitor, falling back to config default
-        let target_zoom = self
-            .active_monitor_ref()
-            .map(|m| m.overview_zoom_target())
-            .unwrap_or(self.options.overview.zoom);
-        compute_overview_zoom(target_zoom, progress)
+        self.active_monitor_ref().map_or_else(
+            || compute_overview_zoom(self.options.overview.zoom, progress),
+            Monitor::overview_zoom,
+        )
     }
 
     #[cfg(test)]
@@ -3725,6 +3723,12 @@ impl<W: LayoutElement> Layout<W> {
     }
 
     pub fn overview_gesture_begin(&mut self) {
+        if !self.overview_open && !self.options.overview.zoom_remember_last {
+            let zoom = self.options.overview.zoom;
+            for monitor in self.monitors_mut() {
+                monitor.set_zoom_target_for_open(zoom);
+            }
+        }
         self.overview_open = true;
 
         let value = self.overview_progress.take().map_or(0., |p| p.value());
@@ -4609,7 +4613,7 @@ impl<W: LayoutElement> Layout<W> {
             // set zoom factor if opening
             let zoom: f64 = zoom.unwrap_or(self.options.overview.zoom);
             for monitor in self.monitors_mut() {
-                monitor.set_zoom_target_no_anim(zoom);
+                monitor.set_zoom_target_for_open(zoom);
             }
         }
 

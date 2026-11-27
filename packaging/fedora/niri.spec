@@ -1,7 +1,7 @@
 # Package an already tested release binary using the original custom RPM layout.
 %global debug_package %{nil}
 %global __strip /bin/true
-%{!?build_release:%global build_release 2.mouse.navigation.shm}
+%{!?build_release:%global build_release 3.mouse.navigation.shm.overviewzoom}
 
 Name:           niri
 Version:        26.04
@@ -17,7 +17,8 @@ Requires:       xwayland-satellite >= 0.7
 
 %description
 A scrollable-tiling Wayland compositor.
-This custom build preserves configurable mouse navigation.
+This custom build preserves configurable mouse navigation and PipeWire SHM
+screen sharing, and adds animated overview zoom controls.
 
 %install
 install -Dm755 "%{source_root}/target/release/niri" "%{buildroot}%{_bindir}/niri"

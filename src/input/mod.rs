@@ -2271,7 +2271,7 @@ impl State {
                 if !self.niri.layout.is_overview_open() {
                     // Auto-open overview at first preset.
                     for monitor in self.niri.layout.monitors_mut() {
-                        monitor.set_zoom_target_no_anim(presets[0]);
+                        monitor.set_zoom_target_for_open(presets[0]);
                         monitor.set_zoom_preset_idx(0);
                     }
                     self.niri.layout.open_overview_preserving_zoom();
@@ -2300,7 +2300,7 @@ impl State {
                 let max_preset = presets
                     .iter()
                     .copied()
-                    .max_by(|a, b| a.partial_cmp(b).unwrap())
+                    .max_by(|a, b| a.total_cmp(b))
                     .unwrap();
 
                 // Check if all monitors are already at or above the highest preset.
@@ -2336,7 +2336,7 @@ impl State {
                     let max_preset = presets
                         .iter()
                         .copied()
-                        .max_by(|a, b| a.partial_cmp(b).unwrap())
+                        .max_by(|a, b| a.total_cmp(b))
                         .unwrap();
                     let max_idx = presets
                         .iter()
@@ -2344,7 +2344,7 @@ impl State {
                         .unwrap_or(0);
 
                     for monitor in self.niri.layout.monitors_mut() {
-                        monitor.set_zoom_target_no_anim(max_preset);
+                        monitor.set_zoom_target_for_open(max_preset);
                         monitor.set_zoom_preset_idx(max_idx);
                     }
                     self.niri.layout.open_overview_preserving_zoom();

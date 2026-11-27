@@ -251,7 +251,7 @@ overview {
 #### `zoom-presets`
 
 Define a list of zoom levels to cycle through using the `overview-zoom-cycle` action.
-If not set or empty, the cycle action does nothing.
+Each preset must be a finite number between `0.0001` and `0.75`. Larger values make workspaces appear larger. Presets may be unordered; cycling follows their listed order. If not set or empty, all zoom actions do nothing.
 
 Option `zoom-remember-last` controls the starting "zoom" behaviour for standard niri overview actions (e.g. entering overview via hot-corner or keybind).  The default value of `true` causes overview to always "start" at the _last used_ zoom level.  Setting this to `false` causes niri to always open overview at the defined `overview { zoom }` value for standard niri overview actions.
 

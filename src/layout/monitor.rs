@@ -1204,6 +1204,25 @@ impl<W: LayoutElement> Monitor<W> {
         let options =
             Rc::new(Options::clone(&base_options).with_merged_layout(self.layout_config.as_ref()));
 
+        if self.options.overview.zoom != options.overview.zoom {
+            if self.overview_open {
+                self.animate_zoom_to(options.overview.zoom, options.animations.overview_zoom.0);
+            } else {
+                self.set_zoom_target_no_anim(options.overview.zoom);
+            }
+        }
+        if self.options.overview.zoom_presets != options.overview.zoom_presets {
+            self.overview_zoom_preset_idx = options
+                .overview
+                .zoom_presets
+                .as_ref()
+                .and_then(|p| {
+                    p.iter()
+                        .position(|&p| (p - self.overview_zoom_target).abs() < 0.0001)
+                })
+                .unwrap_or(0);
+        }
+
         if self.options.layout.empty_workspace_above_first
             != options.layout.empty_workspace_above_first
             && self.workspaces.len() > 1
@@ -1411,15 +1430,28 @@ impl<W: LayoutElement> Monitor<W> {
         self.overview_zoom_anim = None;
     }
 
+    /// Keep a partially closed overview continuous when a zoom action reopens it.
+    pub fn set_zoom_target_for_open(&mut self, target: f64) {
+        if self
+            .overview_progress
+            .as_ref()
+            .is_some_and(|p| p.value() > 0.)
+        {
+            self.animate_zoom_to(target, self.options.animations.overview_zoom.0);
+        } else {
+            self.set_zoom_target_no_anim(target);
+        }
+    }
+
     /// Set the preset cycling index.
     pub fn set_zoom_preset_idx(&mut self, idx: usize) {
         self.overview_zoom_preset_idx = idx;
     }
 
-    /// Reset zoom to config default - call when overview closes.
-    /// This is instant (no animation) since the overview is closing.
+    /// Restart preset cycling on close, preserving the current zoom animation.
+    /// Clearing it here would jump from its current value to the target before
+    /// the close animation starts.
     pub fn reset_overview_zoom(&mut self) {
-        self.overview_zoom_anim = None;
         self.overview_zoom_preset_idx = 0;
     }
 
@@ -1438,6 +1470,7 @@ impl<W: LayoutElement> Monitor<W> {
             return;
         }
         let len = presets.len();
+        self.overview_zoom_preset_idx %= len;
         if reverse {
             self.overview_zoom_preset_idx = (self.overview_zoom_preset_idx + len - 1) % len;
         } else {
@@ -1459,7 +1492,7 @@ impl<W: LayoutElement> Monitor<W> {
             .iter()
             .copied()
             .filter(|&p| p > current + 0.0001)
-            .min_by(|a, b| a.partial_cmp(b).unwrap());
+            .min_by(|a, b| a.total_cmp(b));
 
         if let Some(new_target) = next {
             // Update preset index to match
@@ -1485,7 +1518,7 @@ impl<W: LayoutElement> Monitor<W> {
             .iter()
             .copied()
             .filter(|&p| p < current - 0.0001)
-            .max_by(|a, b| a.partial_cmp(b).unwrap());
+            .max_by(|a, b| a.total_cmp(b));
 
         if let Some(new_target) = next {
             // Update preset index to match

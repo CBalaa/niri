@@ -9,7 +9,7 @@ fi
 
 source_root=$(realpath -- "$1")
 output_dir=$(realpath -m -- "$2")
-build_release=${3:-2.mouse.navigation.shm}
+build_release=${3:-3.mouse.navigation.shm.overviewzoom}
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 binary="$source_root/target/release/niri"
 

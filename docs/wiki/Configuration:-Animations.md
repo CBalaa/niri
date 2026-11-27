@@ -432,7 +432,7 @@ animations {
 
 #### `overview-zoom`
 
-The zoom level change animation when using `overview-zoom-cycle` in the [Overview](./Overview.md).
+The zoom level change animation when using `overview-zoom-cycle`, `overview-zoom-in`, or `overview-zoom-out` in the [Overview](./Overview.md).
 
 ```kdl
 animations {

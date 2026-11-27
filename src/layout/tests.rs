@@ -3822,6 +3822,137 @@ fn zoom_preset_auto_open_keeps_its_own_zoom() {
     }
 }
 
+fn finish_overview_animations(layout: &mut Layout<TestWindow>, millis: u64) {
+    layout.clock.set_unadjusted(Duration::from_millis(millis));
+    layout.advance_animations();
+}
+
+#[test]
+fn overview_zoom_retargets_and_reverses_without_jumps() {
+    let mut layout = layout_with_overview_zoom(0.5, true);
+    Op::AddOutput(2).apply(&mut layout);
+    layout.open_overview();
+    finish_overview_animations(&mut layout, 2000);
+    let config = layout.options.animations.overview_zoom.0;
+    let presets = [0.5, 0.25, 0.1];
+    for mon in layout.monitors_mut() {
+        mon.overview_zoom_out(&presets, config);
+    }
+    assert_eq!(layout.overview_zoom(), 0.5);
+    finish_overview_animations(&mut layout, 2030);
+    let current = layout.overview_zoom();
+    assert!((0.25..0.5).contains(&current));
+    for mon in layout.monitors() {
+        assert_eq!(current, mon.overview_zoom());
+    }
+    for mon in layout.monitors_mut() {
+        mon.overview_zoom_out(&presets, config);
+    }
+    assert_eq!(layout.overview_zoom(), current);
+    for mon in layout.monitors_mut() {
+        assert_eq!(mon.overview_zoom_target(), 0.1);
+        mon.overview_zoom_in(&presets, config);
+        assert_eq!(mon.overview_zoom(), current);
+        assert_eq!(mon.overview_zoom_target(), 0.25);
+    }
+    finish_overview_animations(&mut layout, 4000);
+    assert_eq!(layout.overview_zoom(), 0.25);
+}
+
+#[test]
+fn closing_and_reopening_during_zoom_is_continuous() {
+    for auto_close in [false, true] {
+        let mut layout = layout_with_overview_zoom(0.5, true);
+        layout.open_overview();
+        finish_overview_animations(&mut layout, 2000);
+        let config = layout.options.animations.overview_zoom.0;
+        layout
+            .active_monitor()
+            .unwrap()
+            .overview_zoom_out(&[0.5, 0.1], config);
+        finish_overview_animations(&mut layout, 2030);
+        let current = layout.overview_zoom();
+        if auto_close {
+            layout.close_overview_preserving_zoom();
+        } else {
+            layout.close_overview();
+        }
+        assert_eq!(layout.overview_zoom(), current, "close must not jump");
+        finish_overview_animations(&mut layout, 2060);
+        let current = layout.overview_zoom();
+        layout
+            .active_monitor()
+            .unwrap()
+            .set_zoom_target_for_open(0.5);
+        layout.open_overview_preserving_zoom();
+        assert_eq!(layout.overview_zoom(), current, "reopen must not jump");
+        finish_overview_animations(&mut layout, 4000);
+        assert_eq!(layout.overview_zoom(), 0.5);
+    }
+}
+
+#[test]
+fn overview_zoom_direction_bounds_and_preset_cycle_after_reload() {
+    let mut layout = layout_with_overview_zoom(0.5, true);
+    layout.open_overview();
+    let mut config = layout.options.animations.overview_zoom.0;
+    config.off = true;
+    let mon = layout.active_monitor().unwrap();
+    let presets = [0.1, 0.5, 0.25];
+    mon.overview_zoom_in(&presets, config);
+    assert_eq!(mon.overview_zoom_target(), 0.5);
+    mon.overview_zoom_out(&presets, config);
+    assert_eq!(mon.overview_zoom_target(), 0.25);
+    mon.overview_zoom_out(&presets, config);
+    mon.overview_zoom_out(&presets, config);
+    assert_eq!(mon.overview_zoom_target(), 0.1);
+    mon.set_zoom_preset_idx(10);
+    mon.cycle_overview_zoom(&[0.5], true, config);
+    assert_eq!(mon.overview_zoom_target(), 0.5);
+    mon.cycle_overview_zoom(&[], false, config);
+    mon.cycle_overview_zoom(&presets, true, config);
+    assert_eq!(mon.overview_zoom_target(), 0.25);
+    let mut options = Options::clone(&layout.options);
+    options.overview.zoom_presets = Some(vec![0.1]);
+    layout.update_options(options);
+    layout
+        .active_monitor()
+        .unwrap()
+        .cycle_overview_zoom(&[0.1], true, config);
+    assert_eq!(zoom_target(&layout), 0.1);
+}
+
+#[test]
+fn overview_config_reload_updates_static_zoom_and_animates_open_zoom() {
+    let mut layout = layout_with_overview_zoom(0.5, true);
+    let mut options = Options::clone(&layout.options);
+    options.overview.zoom = 0.4;
+    layout.update_options(options);
+    assert_eq!(zoom_target(&layout), 0.4);
+    layout.open_overview();
+    finish_overview_animations(&mut layout, 2000);
+    let mut options = Options::clone(&layout.options);
+    options.overview.zoom = 0.25;
+    layout.update_options(options);
+    assert_eq!(zoom_target(&layout), 0.25);
+    assert_eq!(layout.overview_zoom(), 0.4);
+    finish_overview_animations(&mut layout, 4000);
+    assert_eq!(layout.overview_zoom(), 0.25);
+}
+
+#[test]
+fn overview_gesture_respects_remember_last() {
+    for remember in [true, false] {
+        let mut layout = layout_with_overview_zoom(0.5, remember);
+        layout
+            .active_monitor()
+            .unwrap()
+            .set_zoom_target_no_anim(0.25);
+        layout.overview_gesture_begin();
+        assert_eq!(zoom_target(&layout), if remember { 0.25 } else { 0.5 });
+    }
+}
+
 fn parent_id_causes_loop(layout: &Layout<TestWindow>, id: usize, mut parent_id: usize) -> bool {
     if parent_id == id {
         return true;

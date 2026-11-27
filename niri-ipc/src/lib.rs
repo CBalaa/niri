@@ -916,7 +916,7 @@ pub enum Action {
     CloseOverview {},
     /// Cycle to the next zoom preset in overview.
     ///
-    /// No-op if not in overview or no presets configured.
+    /// Opens the overview at the first preset if closed. No-op without presets.
     OverviewZoomCycle {
         /// Cycle in reverse direction (previous preset instead of next).
         #[cfg_attr(feature = "clap", arg(short, long))]
@@ -924,11 +924,11 @@ pub enum Action {
     },
     /// Zoom in to the next higher zoom preset in overview.
     ///
-    /// No-op if not in overview, no presets configured, or already at highest zoom.
+    /// Closes the overview past the highest preset. No-op if closed or without presets.
     OverviewZoomIn {},
     /// Zoom out to the next lower zoom preset in overview.
     ///
-    /// No-op if not in overview, no presets configured, or already at lowest zoom.
+    /// Opens the overview at the highest preset if closed. No-op without presets.
     OverviewZoomOut {},
     /// Toggle urgent status of a window.
     ToggleWindowUrgent {

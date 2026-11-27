@@ -88,8 +88,8 @@ These binds will change direction based on the `natural-scroll` setting.
 
 ```kdl
 binds {
-    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
-    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+    Ctrl+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Ctrl+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
     Mod+WheelScrollRight                { focus-column-right; }
     Mod+WheelScrollLeft                 { focus-column-left; }
 }
@@ -108,7 +108,7 @@ binds {
 ```
 
 Both mouse wheel and touchpad scroll binds will prevent applications from receiving any scroll events when their modifiers are held down.
-For example, if you have a `Mod+WheelScrollDown` bind, then while holding `Mod`, all mouse wheel scrolling will be consumed by niri.
+For example, if you have a `Ctrl+WheelScrollDown` bind, then while holding `Mod`, all mouse wheel scrolling will be consumed by niri.
 
 ### Mouse Click Bindings
 
@@ -423,7 +423,7 @@ Cycle through the zoom levels defined in [`zoom-presets`](./Configuration:-Misce
 If the overview is closed, it will automatically open at the first preset.
 Does nothing if no presets are configured.
 
-Zoom changes are animated and reset to the config default when the overview closes.
+Zoom changes are animated. By default, the last zoom level is remembered across close/reopen; set `zoom-remember-last false` to use the configured zoom on standard entry.
 
 ```kdl
 binds {
@@ -448,7 +448,7 @@ Does nothing if no presets are configured. `overview-zoom-in` does nothing if th
 ```kdl
 binds {
     // Scroll to zoom in/out in the overview
-    Mod+WheelScrollUp   cooldown-ms=150 { overview-zoom-in; }
-    Mod+WheelScrollDown cooldown-ms=150 { overview-zoom-out; }
+    Ctrl+WheelScrollUp   cooldown-ms=150 { overview-zoom-in; }
+    Ctrl+WheelScrollDown cooldown-ms=150 { overview-zoom-out; }
 }
 ```
