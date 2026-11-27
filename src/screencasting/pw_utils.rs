@@ -1943,6 +1943,120 @@ fn clear_shmbuf(buffer: &Shmbuf) {
 mod tests {
     use super::*;
 
+    fn format_property(object: &pod::Object, key: FormatProperties) -> Option<&Property> {
+        object
+            .properties
+            .iter()
+            .find(|prop| prop.key == key.as_raw())
+    }
+
+    fn video_format(object: &pod::Object) -> u32 {
+        let property = format_property(object, FormatProperties::VideoFormat).unwrap();
+        let pod::Value::Id(format) = &property.value else {
+            panic!("video format must be a SPA Id");
+        };
+        format.0
+    }
+
+    #[test]
+    fn initial_params_without_dmabuf_offer_shm_formats() {
+        for (alpha, expected_formats) in [
+            (false, vec![VideoFormat::BGRx.as_raw()]),
+            (
+                true,
+                vec![VideoFormat::BGRA.as_raw(), VideoFormat::BGRx.as_raw()],
+            ),
+        ] {
+            let params = make_initial_video_params(
+                &FormatSet::default(),
+                Size::from((1920, 1080)),
+                60_000,
+                alpha,
+            );
+
+            assert_eq!(
+                params.iter().map(video_format).collect::<Vec<_>>(),
+                expected_formats
+            );
+            for param in &params {
+                // Omitting the modifier property is what lets consumers select MemFd sharing.
+                assert!(format_property(param, FormatProperties::VideoModifier).is_none());
+            }
+        }
+    }
+
+    #[test]
+    fn initial_params_preserve_dma_choices_and_shm_fallbacks() {
+        use smithay::backend::allocator::Format;
+
+        let formats = [
+            Format {
+                code: Fourcc::Argb8888,
+                modifier: Modifier::Linear,
+            },
+            Format {
+                code: Fourcc::Argb8888,
+                modifier: Modifier::Invalid,
+            },
+            Format {
+                code: Fourcc::Xrgb8888,
+                modifier: Modifier::Linear,
+            },
+        ]
+        .into_iter()
+        .collect();
+        let params = make_initial_video_params(&formats, Size::from((1920, 1080)), 60_000, true);
+
+        // Prefer DMA for each pixel format, while allowing a consumer to choose SHM instead.
+        let offered: Vec<_> = params
+            .iter()
+            .map(|param| {
+                (
+                    video_format(param),
+                    format_property(param, FormatProperties::VideoModifier).is_some(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            offered,
+            [
+                (VideoFormat::BGRA.as_raw(), true),
+                (VideoFormat::BGRA.as_raw(), false),
+                (VideoFormat::BGRx.as_raw(), true),
+                (VideoFormat::BGRx.as_raw(), false),
+            ]
+        );
+
+        for (param, expected_modifiers, expected_flags) in [
+            (
+                &params[0],
+                vec![Modifier::Linear, Modifier::Invalid],
+                PropertyFlags::MANDATORY | PropertyFlags::DONT_FIXATE,
+            ),
+            (&params[2], vec![Modifier::Linear], PropertyFlags::MANDATORY),
+        ] {
+            let property = format_property(param, FormatProperties::VideoModifier).unwrap();
+            assert_eq!(property.flags, expected_flags);
+            let pod::Value::Choice(ChoiceValue::Long(Choice(
+                flags,
+                ChoiceEnum::Enum {
+                    default,
+                    alternatives,
+                },
+            ))) = &property.value
+            else {
+                panic!("DMA modifiers must be a SPA Long enum choice");
+            };
+            let expected: Vec<_> = expected_modifiers
+                .into_iter()
+                .map(|modifier| u64::from(modifier) as i64)
+                .collect();
+            assert_eq!(*flags, ChoiceFlags::empty());
+            assert_eq!(*default, expected[0]);
+            assert_eq!(*alternatives, expected);
+        }
+    }
+
     #[test]
     fn shm_layout_uses_spa_representable_dimensions() {
         let layout = ShmLayout::new(Size::from((3840, 2160))).unwrap();
